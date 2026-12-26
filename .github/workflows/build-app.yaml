@@ -36,14 +36,24 @@ jobs:
 
       - name: Normalize app information
         id: normalize
+        env:
+          RAW_IMAGE: ${{ steps.info.outputs.image }}
+          RAW_VERSION: ${{ steps.info.outputs.version }}
+          RAW_NAME: ${{ steps.info.outputs.name }}
+          RAW_DESCRIPTION: ${{ steps.info.outputs.description }}
+          RAW_URL: ${{ steps.info.outputs.url }}
         run: |
-          image=${{ steps.info.outputs.image }}
+          image=$(jq -rn --arg v "$RAW_IMAGE" 'try ($v | fromjson) catch $v')
+          version=$(jq -rn --arg v "$RAW_VERSION" 'try ($v | fromjson) catch $v')
+          name=$(jq -rn --arg v "$RAW_NAME" 'try ($v | fromjson) catch $v')
+          description=$(jq -rn --arg v "$RAW_DESCRIPTION" 'try ($v | fromjson) catch $v')
+          url=$(jq -rn --arg v "$RAW_URL" 'try ($v | fromjson) catch $v')
+
           echo "image_name=${image##*/}" >> "$GITHUB_OUTPUT"
           echo "registry_prefix=${image%/*}" >> "$GITHUB_OUTPUT"
-          echo "version=${{ steps.info.outputs.version }}" >> "$GITHUB_OUTPUT"
-          echo "name=${{ steps.info.outputs.name }}" >> "$GITHUB_OUTPUT"
-          echo "description=${{ steps.info.outputs.description }}" >> "$GITHUB_OUTPUT"
-          url=${{ steps.info.outputs.url }}
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+          echo "description=${description}" >> "$GITHUB_OUTPUT"
           if [[ -n "$url" && "$url" != "null" ]]; then
             echo "url=${url}" >> "$GITHUB_OUTPUT"
           fi
