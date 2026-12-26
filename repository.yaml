@@ -1,0 +1,4 @@
+# https://contributors.home-assistant.io/apps/guides/repository/#create-the-repository
+name: Webhook Relay Home Assistant Apps (Edge)
+url: https://github.com/webhookrelay/home-assistant-edge
+maintainer: Webhook Relay <support@webhookrelay.com>
